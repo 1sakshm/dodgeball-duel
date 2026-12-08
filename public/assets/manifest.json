@@ -1,0 +1,28 @@
+{
+  "models": {
+    "athleteMale": { "url": "/assets/models/athlete-male.glb", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "athleteFemale": { "url": "/assets/models/athlete-female.glb", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "anims1": { "url": "/assets/models/anims-1.glb", "source": "https://quaternius.com/packs/universalanimationlibrary.html", "license": "CC0", "author": "Quaternius" },
+    "anims2": { "url": "/assets/models/anims-2.glb", "source": "https://quaternius.com/packs/universalanimationlibrary2.html", "license": "CC0", "author": "Quaternius" },
+    "hair-buzzed": { "url": "/assets/models/hair-buzzed.glb", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "hair-buzzedfemale": { "url": "/assets/models/hair-buzzedfemale.glb", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "hair-simpleparted": { "url": "/assets/models/hair-simpleparted.glb", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "hair-long": { "url": "/assets/models/hair-long.glb", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "hair-buns": { "url": "/assets/models/hair-buns.glb", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "hair-beard": { "url": "/assets/models/hair-beard.glb", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" }
+  },
+  "textures": {
+    "skin-male-light": { "url": "/assets/textures/skin-male-light.webp", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "skin-male-dark": { "url": "/assets/textures/skin-male-dark.webp", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "skin-female-light": { "url": "/assets/textures/skin-female-light.webp", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" },
+    "skin-female-dark": { "url": "/assets/textures/skin-female-dark.webp", "source": "https://quaternius.com/packs/universalbasecharacters.html", "license": "CC0", "author": "Quaternius" }
+  },
+  "audio": {
+    "hitHeavy": { "url": "/assets/audio/hit-heavy.mp3", "source": "https://opengameart.org/content/37-hitspunches", "license": "CC0", "author": "Independent.nu (uploaded by qubodup)" },
+    "hitLight": { "url": "/assets/audio/hit-light.mp3", "source": "https://opengameart.org/content/37-hitspunches", "license": "CC0", "author": "Independent.nu (uploaded by qubodup)" },
+    "block": { "url": "/assets/audio/block.mp3", "source": "https://opengameart.org/content/10-impactshield-blocks", "license": "CC0", "author": "StarNinjas" },
+    "crowd": { "url": "/assets/audio/crowd.mp3", "source": "https://opengameart.org/content/boxing-ring-0", "license": "CC0", "author": "Umplix" },
+    "ambience": { "url": "/assets/audio/ambience.mp3", "source": "https://opengameart.org/content/boxing-ring-0", "license": "CC0", "author": "Umplix" },
+    "music": { "url": "/assets/audio/music.mp3", "source": "https://opengameart.org/content/boxing-ring-0", "license": "CC0", "author": "Umplix" }
+  }
+}

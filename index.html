@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0c12" />
+    <meta name="description" content="Dodgeball Duel: a fast 3D arcade dodgeball game. Catch, dodge, duck and throw your way to the City League title." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0c12'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23d8322a'/%3E%3Crect x='10' y='29' width='44' height='6' fill='%23f4efe6'/%3E%3C/svg%3E" />
+    <title>Dodgeball Duel</title>
+    <style>
+      html,body{margin:0;height:100%;background:#0a0c12;overflow:hidden}#app{position:fixed;inset:0}
+      .dd-boot{position:fixed;inset:0;display:grid;place-content:center;gap:22px;justify-items:center;color:#f4f0e6;font-family:"Barlow Condensed","Arial Narrow",sans-serif;background:radial-gradient(ellipse at 50% 40%,#1a1f30,#06070b 70%)}
+      .dd-boot-logo{display:flex;gap:.18em;font:84px/.85 "Anton",Impact,sans-serif}.dd-boot-logo span:last-child{color:#ff7a2f}
+      .dd-boot-bar{width:min(360px,70vw);height:3px;background:#1b1e28;overflow:hidden}.dd-boot-bar i{display:block;height:100%;background:#ff7a2f;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+      .dd-boot p{margin:0;font-size:12px;font-weight:600;letter-spacing:.3em;color:#9b988f}
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
