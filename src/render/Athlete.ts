@@ -5,9 +5,12 @@ import { CONFIG } from '../game/config';
 import type { Appearance } from '../game/roster';
 import type { Athlete, MatchState } from '../game/types';
 
-/** Timing inside OverhandThrow: arm fully cocked, then the ball leaves the hand. */
-const THROW_WINDUP = 0.44;
-const THROW_RELEASE = 0.66;
+/** Timing inside OverhandThrow, measured from the hand bone: draw-back starts, arm fully cocked, ball leaves the hand. */
+const THROW_DRAW = 0.07;
+const THROW_WINDUP = 0.24;
+const THROW_RELEASE = 0.34;
+/** Bones driven by the throw when it is layered over locomotion. */
+const UPPER_BODY = /^(spine_0[23]|neck_01|Head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/;
 
 interface Spring { value: number; velocity: number }
 const stepSpring = (s: Spring, dt: number, k = 120, d = 12) => {
@@ -66,6 +69,8 @@ function applyKit(material: THREE.MeshStandardMaterial, kit: number, trim: numbe
   material.customProgramCacheKey = () => `kit-${kit}-${trim}-${female}`;
 }
 
+interface Choice { clip: string; loop: boolean; speed?: number; duration?: number; fixedTime?: number; key: string; layered?: boolean }
+
 export class AthleteRig {
   readonly root = new THREE.Group();
   private readonly body = new THREE.Group();
@@ -79,6 +84,8 @@ export class AthleteRig {
   private readonly lean: Spring = { value: 0, velocity: 0 };
   private lastState = '';
   private wasCharging = false;
+  private followThrough = 0;
+  private partClips = new Map<string, THREE.AnimationClip>();
   readonly missing: string[] = [];
 
   constructor(private readonly assets: AssetBundle, private readonly look: Appearance, side: 'player' | 'opponent') {
@@ -148,10 +155,24 @@ export class AthleteRig {
     this.bones.hand_r = capsule;
   }
 
+  /** A copy of a clip restricted to the upper or lower body, so layers don't fight. */
+  private partClip(name: string, part: 'upper' | 'lower'): THREE.AnimationClip | undefined {
+    const key = `${name}@${part}`;
+    const cached = this.partClips.get(key);
+    if (cached) return cached;
+    const source = this.assets.clips.get(name);
+    if (!source) return undefined;
+    const tracks = source.tracks.filter((track) => UPPER_BODY.test(track.name.split('.')[0]) === (part === 'upper'));
+    const clip = new THREE.AnimationClip(key, source.duration, tracks);
+    this.partClips.set(key, clip);
+    return clip;
+  }
+
   private action(name: string): THREE.AnimationAction | undefined {
     const existing = this.actions.get(name);
     if (existing) return existing;
-    const clip = this.assets.clips.get(name);
+    const [base, part] = name.split('@') as [string, 'upper' | 'lower' | undefined];
+    const clip = part ? this.partClip(base, part) : this.assets.clips.get(base);
     if (!clip || !this.mixer) {
       if (!this.missing.includes(name)) this.missing.push(name);
       return undefined;
@@ -184,7 +205,13 @@ export class AthleteRig {
     this.lean.velocity += (Math.random() - 0.5) * 6;
   }
 
-  private choose(a: Athlete, state: Readonly<MatchState>): { clip: string; loop: boolean; speed?: number; duration?: number; fixedTime?: number; key: string } {
+  private choose(a: Athlete, state: Readonly<MatchState>): Choice {
+    // Let the follow-through finish unless something more important happens.
+    if (this.followThrough > 0 && (a.state === 'idle' || a.state === 'move' || a.state === 'throw')) return { clip: 'OverhandThrow', loop: false, key: 'throw', layered: true };
+    return this.chooseBase(a, state);
+  }
+
+  private chooseBase(a: Athlete, state: Readonly<MatchState>): Choice {
     const over = state.phase === 'over';
     const won = over && state.result?.winner === a.side;
     if (a.state === 'ko') return { clip: 'Death01', loop: false, duration: 1.6, key: 'ko' };
@@ -195,8 +222,8 @@ export class AthleteRig {
     }
     switch (a.state) {
       case 'pickup': return { clip: 'PickUp_Table', loop: false, duration: 0.5, key: 'pickup' };
-      case 'charge': return { clip: 'OverhandThrow', loop: false, fixedTime: THROW_WINDUP * (0.35 + 0.65 * a.charge), key: 'charge' };
-      case 'throw': return { clip: 'OverhandThrow', loop: false, key: 'throw' };
+      case 'charge': return { clip: 'OverhandThrow', loop: false, fixedTime: THROW_DRAW + (THROW_WINDUP - THROW_DRAW) * Math.min(1, 0.25 + a.charge), key: 'charge', layered: true };
+      case 'throw': return { clip: 'OverhandThrow', loop: false, key: 'throw', layered: true };
       case 'catch': return { clip: 'Sword_Block', loop: false, duration: 0.7, key: 'catch' };
       case 'dodge': return { clip: 'Roll', loop: false, duration: CONFIG.athlete.dodgeDuration * 1.25, key: 'dodge' };
       case 'duck': return Math.hypot(a.vx, a.vz) > 0.3 ? { clip: 'Crouch_Fwd_Loop', loop: true, speed: 1.4, key: 'crouch-move' } : { clip: 'Crouch_Idle_Loop', loop: true, key: 'crouch' };
@@ -234,39 +261,52 @@ export class AthleteRig {
     stepSpring(this.lean, dt);
     if (!this.mixer) { this.body.rotation.x = this.recoil.value * 0.1; return; }
 
+    this.followThrough = Math.max(0, this.followThrough - dt);
     const choice = this.choose(a, state);
-    const action = this.action(choice.clip);
-    const restart = choice.key !== this.current || (a.state !== this.lastState && (a.state === 'hit' || a.state === 'throw' || a.state === 'dodge' || a.state === 'catch' || a.state === 'pickup'));
+    const primary = choice.layered ? `${choice.clip}@upper` : choice.clip;
+    // Legs keep moving under a layered throw.
+    const legs = choice.layered ? `${speed > 5.2 ? 'Sprint_Loop' : speed > 0.35 ? 'Jog_Fwd_Loop' : 'Idle_Loop'}@lower` : null;
+    const action = this.action(primary);
+    const restart = choice.key !== this.current || (a.state !== this.lastState && (a.state === 'hit' || a.state === 'dodge' || a.state === 'catch' || a.state === 'pickup' || a.state === 'charge'));
     if (action && restart) {
       const continuing = choice.key === 'throw' && this.wasCharging;
+      const fromTime = action.time;
       action.reset();
       action.setLoop(choice.loop ? THREE.LoopRepeat : THREE.LoopOnce, choice.loop ? Infinity : 1);
       action.clampWhenFinished = !choice.loop;
-      if (continuing) action.time = THROW_WINDUP;
+      // A release continues from wherever the charge left the arm.
+      if (continuing) action.time = Math.min(fromTime, THROW_WINDUP);
+      else if (choice.key === 'throw') action.time = THROW_DRAW;
       action.play();
-      // Snappy actions cut in quickly; locomotion blends.
+      if (choice.key === 'throw') this.followThrough = 0.62;
       const fast = ['throw', 'charge', 'hit', 'catch', 'dodge', 'pickup', 'down'].includes(choice.key);
-      for (const [name, other] of this.actions) if (name !== choice.clip && fast) other.setEffectiveWeight(other.getEffectiveWeight() * 0.3);
+      if (fast) for (const [name, other] of this.actions) if (name !== primary && name !== legs) other.setEffectiveWeight(other.getEffectiveWeight() * 0.3);
       this.current = choice.key;
     }
     if (action) {
       const clip = action.getClip();
-      if (choice.fixedTime !== undefined) { action.timeScale = 0; action.time += (choice.fixedTime - action.time) * Math.min(1, dt * 18); }
-      else if (choice.key === 'throw') action.timeScale = action.time < THROW_RELEASE + 0.05 ? 2.6 : 1.6;
+      if (choice.fixedTime !== undefined) { action.timeScale = 0; action.time += (choice.fixedTime - action.time) * Math.min(1, dt * 14); }
+      else if (choice.key === 'throw') action.timeScale = action.time < THROW_RELEASE ? 3.2 : 1.35;
       else if (choice.duration) action.timeScale = clip.duration / choice.duration;
       else action.timeScale = (choice.speed ?? 1) * (backpedal ? -1 : 1);
+    }
+    const legAction = legs ? this.action(legs) : undefined;
+    if (legAction) {
+      legAction.setLoop(THREE.LoopRepeat, Infinity);
+      legAction.timeScale = speed > 0.35 ? Math.max(0.7, speed / 4.4) * (backpedal ? -1 : 1) : 1;
     }
     this.wasCharging = choice.key === 'charge';
     this.lastState = a.state;
     const rate = 1 - Math.exp(-dt * (['throw', 'charge', 'hit', 'catch', 'dodge'].includes(choice.key) ? 30 : 10));
     for (const [name, act] of this.actions) {
-      const target = name === choice.clip ? 1 : 0;
+      const target = name === primary || name === legs ? 1 : 0;
       act.setEffectiveWeight(act.getEffectiveWeight() + (target - act.getEffectiveWeight()) * rate);
     }
     this.mixer.update(dt);
     // Procedural layer: recoil and a little sway.
-    this.body.rotation.x = this.recoil.value * 0.12;
+    this.body.rotation.x = this.recoil.value * 0.12 - (a.state === 'charge' ? 0.07 * a.charge : 0);
     this.body.rotation.z = this.lean.value * 0.05;
+    if (a.state === 'charge' && a.charge >= 1) this.body.rotation.z += Math.sin(this.time * 60) * 0.008;
     if (a.state === 'idle' && state.phase === 'live') this.body.position.y = Math.abs(Math.sin(this.time * 4)) * 0.015;
     else this.body.position.y = 0;
   }

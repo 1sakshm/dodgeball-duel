@@ -31,6 +31,7 @@ export class DodgeballUI implements UIHandle {
   private toastTimer?: number;
   private heartsSeen: Record<'player' | 'opponent', number> = { player: 3, opponent: 3 };
   private played = false;
+  private last?: { phase: string; paused: boolean; ref: Readonly<MatchState> };
 
   constructor(private readonly root: HTMLElement, private readonly hooks: UIHooks) {
     root.classList.add('dd-ui');
@@ -121,12 +122,23 @@ export class DodgeballUI implements UIHandle {
     if (!items.length) return;
     const index = items.findIndex((item) => item.classList.contains('is-focused'));
     if (input === 'confirm') { const target = items[Math.max(0, index)]; if (target.dataset.opponent) this.act('fight'); else target.click(); return; }
-    if (this.menu === 'select' && (!s || s.phase === 'ready') && !this.modals.length && (input === 'left' || input === 'right')) {
-      if (this.selectMode !== 'quick') return;
-      const options = [45, 60, 90];
-      const i = options.indexOf(this.current.roundSeconds);
-      const next = options[Math.max(0, Math.min(2, i + (input === 'left' ? -1 : 1)))];
-      if (next !== this.current.roundSeconds) { this.setSetting('roundSeconds', next); this.renderDossier(); this.hooks.onSound('move'); }
+    const onMenu = (!s || s.phase === 'ready') && !this.modals.length;
+    if (onMenu && this.menu === 'title') {
+      // Tiles are a 3 x 2 grid.
+      const i = Math.max(0, index);
+      const next = input === 'left' ? i - 1 : input === 'right' ? i + 1 : input === 'up' ? i - 3 : i + 3;
+      this.focus(items[(next + items.length) % items.length], true);
+      return;
+    }
+    if (onMenu && this.menu === 'select') {
+      const cards = items.filter((item) => item.dataset.opponent);
+      const play = items.find((item) => item.dataset.action === 'fight');
+      const onCard = index >= 0 && Boolean(items[index].dataset.opponent);
+      if (input === 'left' || input === 'right') {
+        const at = cards.findIndex((card) => Number(card.dataset.index) === this.selected);
+        this.focus(cards[(Math.max(0, at) + (input === 'left' ? -1 : 1) + cards.length) % cards.length], true);
+      } else if (input === 'up' && onCard && play && !(play as HTMLButtonElement).disabled) this.focus(play, true);
+      else if (input === 'down' && !onCard) this.focus(cards.find((card) => Number(card.dataset.index) === this.selected) ?? cards[0], true);
       return;
     }
     const step = input === 'up' || input === 'left' ? -1 : 1;
@@ -275,12 +287,15 @@ export class DodgeballUI implements UIHandle {
       const locked = index > this.progress.unlocked;
       const beaten = this.progress.beaten[profile.id];
       const kit = `#${profile.look.kit.toString(16).padStart(6, '0')}`;
-      return `<button data-nav data-opponent="${profile.id}" data-index="${index}" style="--kit:${kit}" class="dd-rung${locked ? ' locked' : ''}${beaten ? ' beaten' : ''}${index === this.selected ? ' is-selected' : ''}" role="option">
-        <b>${index === ROSTER.length - 1 ? '★' : index + 1}</b>
-        <span class="dd-rung-name"><strong>${locked ? '? ? ?' : profile.nickname.toUpperCase()}</strong><small>${locked ? 'LOCKED' : `${profile.name} · ${profile.team}`}</small></span>
-        <i>${beaten ? `✓ ${beaten}` : locked ? '🔒' : ''}</i>
+      const initials = profile.name.split(' ').map((part) => part[0]).join('');
+      return `<button data-nav data-opponent="${profile.id}" data-index="${index}" style="--kit:${kit}" class="dd-rival${locked ? ' locked' : ''}${beaten ? ' beaten' : ''}${index === this.selected ? ' is-selected' : ''}" role="option">
+        <span class="dd-rival-num">${index === ROSTER.length - 1 ? '★' : index + 1}</span>
+        <span class="dd-rival-face">${locked ? '?' : initials}</span>
+        <strong>${locked ? 'LOCKED' : profile.nickname}</strong>
+        <small>${locked ? 'Win to unlock' : profile.style}</small>
+        ${beaten ? `<em>WON ${beaten}</em>` : ''}
       </button>`;
-    }).reverse().join('');
+    }).join('');
     this.renderDossier();
   }
 
@@ -307,7 +322,7 @@ export class DodgeballUI implements UIHandle {
     setText(this.el('dossierBio'), locked ? '' : profile.bio);
     setText(this.el('dossierTip'), locked ? '—' : profile.tip);
     const labels: Array<[keyof OpponentProfile['ratings'], string]> = [['arm', 'ARM'], ['hands', 'HANDS'], ['agility', 'AGILITY'], ['accuracy', 'ACCURACY'], ['iq', 'GAME IQ']];
-    this.el('tape').innerHTML = labels.map(([k, label]) => `<div class="dd-tape-row"><span>${label}</span><div>${Array.from({ length: 5 }, (_, i) => `<i class="${!locked && i < profile.ratings[k] ? 'on' : ''}"></i>`).join('')}</div></div>`).join('');
+    this.el('tape').innerHTML = labels.map(([k, label]) => `<div class="dd-rating"><span>${label}</span><div>${Array.from({ length: 5 }, (_, i) => `<i class="${!locked && i < profile.ratings[k] ? 'on' : ''}"></i>`).join('')}</div></div>`).join('');
     const quick = this.selectMode === 'quick';
     this.el('options').classList.toggle('career', !quick);
     this.root.querySelectorAll<HTMLElement>('[data-round-length]').forEach((button) => button.classList.toggle('on', Number(button.dataset.roundLength) === (quick ? this.current.roundSeconds : CONFIG.roundSeconds)));
@@ -318,26 +333,29 @@ export class DodgeballUI implements UIHandle {
   // ------------------------------------------------------------------ frame
 
   update(state: Readonly<MatchState>, _dt: number): void {
-    const previous = this.state;
+    // The match mutates its state in place, so remember the last frame's values, not the object.
+    const was = this.last;
+    this.last = { phase: state.phase, paused: state.paused, ref: state };
     this.state = state;
     const phase = state.phase;
     const menu = phase === 'ready';
     this.root.dataset.phase = phase;
-    if (menu && previous && previous.phase !== 'ready') { this.renderTitle(); this.showMenu(this.menu); }
-    if (!menu && (!previous || previous.phase === 'ready')) { this.played = true; this.resultSignature = ''; this.heartsSeen = { player: 3, opponent: 3 }; }
+    const newMatch = was?.ref !== state;
+    if (menu && was && was.phase !== 'ready') { this.renderTitle(); this.showMenu(this.menu); }
+    if (!menu && (!was || was.phase === 'ready' || newMatch)) { this.played = true; this.resultSignature = ''; this.heartsSeen = { player: 3, opponent: 3 }; }
     this.screen('title').hidden = !(menu && this.menu === 'title');
     this.screen('select').hidden = !(menu && this.menu === 'select');
     this.screen('pause').hidden = !state.paused || phase === 'over' || this.modals.length > 0;
     this.screen('results').hidden = phase !== 'over' || this.modals.length > 0;
-    if (state.paused && !previous?.paused) { this.renderPause(state); this.focusFirst(); }
-    if (phase === 'over' && previous?.phase !== 'over') this.focusFirst();
+    if (state.paused && !was?.paused) { this.renderPause(state); this.focusFirst(); }
+    if (phase === 'over' && was?.phase !== 'over') this.focusFirst();
 
     const playing = !menu && phase !== 'over';
     const vs = phase === 'intro' && state.round === 1 && state.mode !== 'practice' && state.phaseRemaining > 1.6;
     this.el('hud').hidden = !playing || vs;
     this.el('action').hidden = !(phase === 'live') || state.paused;
     this.el('hints').hidden = !playing || !this.current.hints || phase !== 'live' || state.paused;
-    this.el('letterbox').classList.toggle('on', phase === 'intro' || phase === 'point');
+    this.el('letterbox').classList.toggle('on', phase === 'point');
     const pause = this.root.querySelector<HTMLElement>('[data-action="pause"]');
     if (pause) pause.hidden = !playing || state.paused;
     const touch = this.current.touchControls || window.matchMedia('(pointer: coarse)').matches;
@@ -374,7 +392,7 @@ export class DodgeballUI implements UIHandle {
       this.el(`${side}Special`).style.transform = `scaleX(${athlete.special / 100})`;
       this.el(`${side}SpecialWrap`).classList.toggle('full', athlete.special >= 100);
     }
-    setText(this.el('playerSpecialLabel'), state.player.special >= 100 ? 'SPECIAL READY — F' : 'SPECIAL');
+    setText(this.el('playerSpecialLabel'), state.player.special >= 100 ? 'FIREBALL READY · F' : 'SPECIAL');
     setText(this.el('opponentName'), state.opponent.name);
     const practice = state.mode === 'practice';
     setText(this.el('timer'), practice ? '∞' : state.suddenDeath ? 'SD' : formatClock(state.timeRemaining));
@@ -394,9 +412,10 @@ export class DodgeballUI implements UIHandle {
     chip.classList.toggle('has', holding);
     const clockLeft = CONFIG.athlete.shotClock - me.holdTime;
     chip.classList.toggle('warn', holding && me.holdTime >= CONFIG.athlete.shotClockWarn);
-    setText(this.el('ballText'), !holding ? 'GRAB A BALL' : me.holdTime >= CONFIG.athlete.shotClockWarn ? `SHOT CLOCK ${Math.ceil(clockLeft)}` : me.state === 'charge' ? 'RELEASE TO THROW' : 'HOLD J TO THROW');
-    this.el('charge').classList.toggle('on', me.state === 'charge');
-    this.el('chargeFill').style.transform = `scaleX(${me.charge})`;
+    setText(this.el('ballText'), !holding ? 'Grab a ball' : me.holdTime >= CONFIG.athlete.shotClockWarn ? `Shot clock ${Math.ceil(clockLeft)}` : me.state === 'charge' ? (me.charge >= 1 ? 'MAX POWER!' : 'Release to throw') : 'Hold J to throw');
+    chip.classList.toggle('charging', me.state === 'charge');
+    chip.style.setProperty('--charge', String(me.state === 'charge' ? me.charge : 0));
+    chip.classList.toggle('full', me.state === 'charge' && me.charge >= 1);
     this.el('stamina').style.transform = `scaleX(${me.stamina / 100})`;
     this.el('staminaWrap').classList.toggle('low', me.stamina < CONFIG.athlete.dodgeCost);
     this.el('danger').style.opacity = String(state.phase === 'live' && me.hearts === 1 && !practice ? 0.6 : 0);
@@ -424,11 +443,11 @@ export class DodgeballUI implements UIHandle {
     setText(this.el('resultMethod'), `ROUNDS ${result.playerRounds}–${result.opponentRounds}`);
     setText(this.el('resultDetail'), result.detail);
     const grade = gradeFor(state.player.stats, state.opponent.stats, won);
-    this.el('resultGrade').innerHTML = `<small>PERFORMANCE</small><b>${grade}</b>`;
+    this.el('resultGrade').innerHTML = `<small>GRADE</small><b>${grade}</b>`;
     this.el('resultGrade').dataset.grade = grade;
-    this.el('compare').innerHTML = `<h3><span class="blue">YOU</span><span>MATCH STATS</span><span class="red">${state.opponent.name}</span></h3>${statRows(state.player.stats, state.opponent.stats)}`;
+    this.el('compare').innerHTML = statRows(state.player.stats, state.opponent.stats);
     const unlock = this.el('unlock');
-    if (won && this.unlock.champion) { unlock.hidden = false; unlock.innerHTML = '<b>★ CITY LEAGUE CHAMPION ★</b><span>You beat the Captain. The trophy is yours.</span>'; }
+    if (won && this.unlock.champion) { unlock.hidden = false; unlock.innerHTML = '<b>🏆 CITY LEAGUE CHAMPION</b><span>You beat the Captain. The trophy is yours.</span>'; }
     else if (won && this.unlock.unlocked) { const n = getOpponent(this.unlock.unlocked); unlock.hidden = false; unlock.innerHTML = `<b>NEW RIVAL UNLOCKED</b><span>${n.nickname.toUpperCase()} · ${n.name} · ${n.team}</span>`; }
     else unlock.hidden = true;
     this.el('nextBtn').hidden = !(won && state.mode === 'career' && this.unlock.unlocked);
@@ -509,14 +528,14 @@ export class DodgeballUI implements UIHandle {
 function setText(element: HTMLElement, text: string): void { if (element.textContent !== text) element.textContent = text; }
 
 function statRows(a: MatchStats, b: MatchStats): string {
-  const acc = (s: MatchStats) => (s.thrown ? Math.round(s.hits / s.thrown * 100) : 0);
+  const acc = (x: MatchStats) => (x.thrown ? Math.round(x.hits / x.thrown * 100) : 0);
   const rows: Array<[string, number, number, string?]> = [
-    ['HITS', a.hits, b.hits], ['THROWS', a.thrown, b.thrown], ['ACCURACY', acc(a), acc(b), '%'], ['CATCHES', a.catches, b.catches],
-    ['PERFECT CATCHES', a.perfectCatches, b.perfectCatches], ['DODGES', a.dodges, b.dodges], ['BLOCKS', a.blocks, b.blocks], ['SPECIALS', a.specials, b.specials],
+    ['Hits', a.hits, b.hits], ['Throws', a.thrown, b.thrown], ['Accuracy', acc(a), acc(b), '%'], ['Catches', a.catches, b.catches],
+    ['Perfect catches', a.perfectCatches, b.perfectCatches], ['Dodges', a.dodges, b.dodges], ['Blocks', a.blocks, b.blocks], ['Fireballs', a.specials, b.specials],
   ];
-  return rows.map(([label, x, y, suffix = '']) => {
-    const total = Math.max(1, x + y);
-    return `<div class="dd-stat"><b class="${x > y ? 'lead' : ''}">${x}${suffix}</b><div class="dd-stat-mid"><span>${label}</span><div class="dd-stat-bar"><i class="blue" style="transform:scaleX(${x / total})"></i><i class="red" style="transform:scaleX(${y / total})"></i></div></div><b class="${y > x ? 'lead' : ''}">${y}${suffix}</b></div>`;
+  return `<div class="dd-stat-head"><span class="home">YOU</span><span class="away">THEM</span></div>` + rows.map(([label, x, y, suffix = '']) => {
+    const share = x + y ? x / (x + y) : 0.5;
+    return `<div class="dd-stat"><b class="${x > y ? 'lead' : ''}">${x}${suffix}</b><span>${label}<i style="--share:${share}"></i></span><b class="${y > x ? 'lead' : ''}">${y}${suffix}</b></div>`;
   }).join('');
 }
 

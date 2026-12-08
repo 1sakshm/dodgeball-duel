@@ -22,8 +22,8 @@ Whistles, buzzer, bounces, catches, throws and UI sounds are synthesised with th
 
 ## Fonts (SIL Open Font License 1.1)
 
-- **Anton** by Vernon Adams: https://fonts.google.com/specimen/Anton
-- **Barlow Condensed** by Jeremy Tribby: https://fonts.google.com/specimen/Barlow+Condensed
+- **Lilita One** by Juan Montoreano: https://fonts.google.com/specimen/Lilita+One
+- **Rubik** by Hubert and Fischer, Meir Sadan, Cyreal: https://fonts.google.com/specimen/Rubik
 
 Self-hosted, unmodified Latin-subset WOFF2 files in `public/fonts/`. License: https://openfontlicense.org
 
