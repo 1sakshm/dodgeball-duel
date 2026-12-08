@@ -129,7 +129,7 @@ export class GameRenderer implements MatchRenderer {
           : state.phase === 'over' ? (state.result?.winner === 'player' ? 'HOME TEAM WINS' : `${opponent.nickname.toUpperCase()} WINS`)
             : `ROUND ${state.round}`;
     const clock = state.mode === 'practice' || state.phase === 'ready' ? '—' : formatClock(state.timeRemaining);
-    this.gym.scoreboard.draw('HOME', opponent.nickname.toUpperCase(), state.wins.player, state.wins.opponent, clock, banner, hex(PLAYER_LOOK.kit), hex(opponent.look.kit));
+    this.gym.scoreboard.draw('YOU', opponent.nickname.toUpperCase(), state.wins.player, state.wins.opponent, clock, banner, hex(PLAYER_LOOK.kit), hex(opponent.look.kit));
   }
 
   private updateCamera(state: Readonly<MatchState>, dt: number): void {

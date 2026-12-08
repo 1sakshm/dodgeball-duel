@@ -22,10 +22,9 @@ Whistles, buzzer, bounces, catches, throws and UI sounds are synthesised with th
 
 ## Fonts (SIL Open Font License 1.1)
 
-- **Archivo** by Omnibus-Type: https://fonts.google.com/specimen/Archivo
-- **Inter** by Rasmus Andersson: https://fonts.google.com/specimen/Inter
+- **Saira Stencil One** and **Saira Semi Condensed** by Omnibus-Type: https://fonts.google.com/specimen/Saira+Stencil+One · https://fonts.google.com/specimen/Saira+Semi+Condensed
 
-Self-hosted, unmodified Latin-subset variable WOFF2 files in `public/fonts/`. License: https://openfontlicense.org
+Self-hosted, unmodified Latin-subset WOFF2 files in `public/fonts/`. License: https://openfontlicense.org
 
 ## CC0 1.0 Universal
 

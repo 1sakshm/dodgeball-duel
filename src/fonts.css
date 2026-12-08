@@ -1,3 +1,6 @@
 /* Self-hosted under the SIL Open Font License 1.1 (see CREDITS.md). */
-@font-face { font-family: "Archivo"; font-style: normal; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; src: url("/fonts/archivo.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/inter.woff2") format("woff2"); }
+@font-face { font-family: "Saira Stencil One"; font-weight: 400; font-display: swap; src: url("/fonts/saira-stencil-one-400.woff2") format("woff2"); }
+@font-face { font-family: "Saira Semi Condensed"; font-weight: 400; font-display: swap; src: url("/fonts/saira-semi-condensed-400.woff2") format("woff2"); }
+@font-face { font-family: "Saira Semi Condensed"; font-weight: 500; font-display: swap; src: url("/fonts/saira-semi-condensed-500.woff2") format("woff2"); }
+@font-face { font-family: "Saira Semi Condensed"; font-weight: 600; font-display: swap; src: url("/fonts/saira-semi-condensed-600.woff2") format("woff2"); }
+@font-face { font-family: "Saira Semi Condensed"; font-weight: 700; font-display: swap; src: url("/fonts/saira-semi-condensed-700.woff2") format("woff2"); }

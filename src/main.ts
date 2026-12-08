@@ -8,16 +8,16 @@ import { GameRenderer } from './render/Renderer';
 import type { UIControl, UISettings } from './ui/types';
 
 const root = document.querySelector<HTMLElement>('#app')!;
-root.innerHTML = `<div class="dd-boot"><div class="dd-boot-logo"><span>DODGEBALL</span><span>DUEL</span></div><div class="dd-boot-bar"><i id="load-fill"></i></div><p id="load-progress">LACING UP…</p></div>`;
+root.innerHTML = `<div class="dd-boot"><div class="dd-boot-logo"><span>DODGEBALL</span><span>DUEL</span></div><div class="dd-boot-bar"><i id="load-fill"></i></div><p id="load-progress">Opening the gym…</p></div>`;
 
 async function boot(): Promise<void> {
   const uiModule = import('./ui');
-  const fonts = Promise.race([Promise.all([document.fonts.load('900 64px "Archivo"'), document.fonts.load('600 16px "Inter"')]), new Promise((r) => setTimeout(r, 2500))]).catch(() => undefined);
+  const fonts = Promise.race([Promise.all([document.fonts.load('64px "Saira Stencil One"'), document.fonts.load('600 16px "Saira Semi Condensed"')]), new Promise((r) => setTimeout(r, 2500))]).catch(() => undefined);
   const assets = await loadAssets((fraction, label) => {
     const fill = document.querySelector<HTMLElement>('#load-fill');
     const text = document.querySelector<HTMLElement>('#load-progress');
     if (fill) fill.style.transform = `scaleX(${fraction})`;
-    if (text) text.textContent = `${Math.round(fraction * 100)}% · ${label.toUpperCase()}`;
+    if (text) text.textContent = `Loading ${label.replace(/-/g, ' ')} (${Math.round(fraction * 100)}%)`;
   });
   await fonts;
   const { mountUI } = await uiModule;
