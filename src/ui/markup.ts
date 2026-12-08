@@ -44,7 +44,7 @@ export const UI_MARKUP = `
     <span>${key('WASD')} Move</span><span>${key('Shift')} Sprint</span><span>${key('J')} Hold, release to throw</span>
     <span>${key('K')} Catch</span><span>${key('Space')} Dodge</span><span>${key('C')} Duck</span><span>${key('F')} Fireball</span>
   </div>
-  <button class="dd-round-btn dd-pause-btn" data-action="pause" aria-label="Pause" hidden>❚❚</button>
+  <button class="dd-round-btn dd-pause-btn" data-action="pause" aria-label="Pause" hidden><i></i><i></i></button>
 
   <!-- VS -->
   <div class="dd-vs" data-ref="vs" hidden>
@@ -58,11 +58,8 @@ export const UI_MARKUP = `
   <main class="dd-screen dd-title" data-screen="title">
     <header class="dd-topbar"><span class="dd-chip">CITY LEAGUE · GAME NIGHT</span><span class="dd-chip dd-chip-strong" data-ref="titleRecord">RECORD 0-0</span></header>
     <div class="dd-hero">
-      <div class="dd-logo" aria-label="Dodgeball Duel">
-        <span class="dd-logo-line">DODGE<span class="dd-logo-ball" aria-hidden="true"></span>BALL</span>
-        <span class="dd-logo-tag">DUEL</span>
-      </div>
-      <p class="dd-tagline">Catch it. Dodge it. Throw it back <em>harder.</em></p>
+      <h1 class="dd-logo" aria-label="Dodgeball Duel"><span class="dd-logo-kicker">City League Season</span><span class="dd-logo-main">DODGEBALL</span><span class="dd-logo-sub">DUEL</span></h1>
+      <p class="dd-tagline">Catch it. Dodge it. Throw it back harder.</p>
     </div>
     <nav class="dd-tiles" aria-label="Main menu">
       <button data-nav data-action="career" class="dd-tile hot">${icon.trophy}<span>Career</span><small data-ref="careerSub">Beat five rivals</small></button>
@@ -100,7 +97,7 @@ export const UI_MARKUP = `
   <!-- How to play -->
   <section class="dd-screen dd-modal" data-screen="howto" hidden aria-label="How to play">
     <div class="dd-sheet dd-sheet-wide">
-      <div class="dd-sheet-head"><h2>How to Play</h2><button class="dd-round-btn" data-nav data-action="close" aria-label="Close">✕</button></div>
+      <div class="dd-sheet-head"><h2>How to Play</h2><button class="dd-round-btn" data-nav data-action="close" aria-label="Close">×</button></div>
       <div class="dd-guide">
         <section class="dd-guide-card c1">
           <h3>Controls</h3>
@@ -184,7 +181,7 @@ export const UI_MARKUP = `
   <!-- Settings -->
   <section class="dd-screen dd-modal" data-screen="settings" hidden aria-label="Settings">
     <div class="dd-sheet">
-      <div class="dd-sheet-head"><h2>Settings</h2><button class="dd-round-btn" data-nav data-action="close" aria-label="Close">✕</button></div>
+      <div class="dd-sheet-head"><h2>Settings</h2><button class="dd-round-btn" data-nav data-action="close" aria-label="Close">×</button></div>
       <label class="dd-row"><span>Volume</span><input type="range" min="0" max="1" step="0.05" data-setting="volume"></label>
       <label class="dd-row"><span>Sound effects</span><input type="checkbox" data-setting="sound"></label>
       <label class="dd-row"><span>Music</span><input type="checkbox" data-setting="music"></label>
@@ -203,7 +200,7 @@ export const UI_MARKUP = `
   <!-- Credits -->
   <section class="dd-screen dd-modal" data-screen="credits" hidden aria-label="Credits">
     <div class="dd-sheet dd-sheet-wide">
-      <div class="dd-sheet-head"><h2>Credits</h2><button class="dd-round-btn" data-nav data-action="close" aria-label="Close">✕</button></div>
+      <div class="dd-sheet-head"><h2>Credits</h2><button class="dd-round-btn" data-nav data-action="close" aria-label="Close">×</button></div>
       <pre class="dd-credits" data-ref="creditsText">Loading…</pre>
       <div class="dd-links"><a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a><a href="https://opengameart.org" target="_blank" rel="noopener">OpenGameArt</a><a href="${publicPath('CREDITS.md')}" target="_blank" rel="noopener">CREDITS.md</a></div>
     </div>
@@ -216,7 +213,7 @@ export const UI_MARKUP = `
       <button data-control="down" aria-label="Back">▼</button><button data-control="right" aria-label="Right">▶</button>
     </div>
     <div class="dd-touch-buttons">
-      <button data-control="special" class="t-special">FIRE</button>
+      <button data-control="special" class="t-special">SPECIAL</button>
       <button data-control="duck" class="t-duck">DUCK</button>
       <button data-control="dodge" class="t-dodge">ROLL</button>
       <button data-control="sprint" class="t-sprint">RUN</button>

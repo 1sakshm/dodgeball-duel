@@ -12,7 +12,7 @@ root.innerHTML = `<div class="dd-boot"><div class="dd-boot-logo"><span>DODGEBALL
 
 async function boot(): Promise<void> {
   const uiModule = import('./ui');
-  const fonts = Promise.race([Promise.all([document.fonts.load('64px "Lilita One"'), document.fonts.load('800 16px "Rubik"')]), new Promise((r) => setTimeout(r, 2500))]).catch(() => undefined);
+  const fonts = Promise.race([Promise.all([document.fonts.load('900 64px "Archivo"'), document.fonts.load('600 16px "Inter"')]), new Promise((r) => setTimeout(r, 2500))]).catch(() => undefined);
   const assets = await loadAssets((fraction, label) => {
     const fill = document.querySelector<HTMLElement>('#load-fill');
     const text = document.querySelector<HTMLElement>('#load-progress');

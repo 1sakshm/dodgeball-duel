@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-export const DISPLAY = '"Lilita One", "Arial Rounded MT Bold", Impact, sans-serif';
-export const UI_FONT = '"Rubik", "Helvetica Neue", Arial, sans-serif';
+export const DISPLAY = '"Archivo", "Arial Black", sans-serif';
+export const UI_FONT = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
 export function canvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement('canvas');

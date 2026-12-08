@@ -78,7 +78,7 @@ function floorTexture(home: string, away: string): THREE.CanvasTexture {
   g.fillStyle = '#fff8ee';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `92px ${DISPLAY}`;
+  g.font = `900 92px ${DISPLAY}`;
   g.fillText('DODGE', 0, -38);
   g.fillText('DUEL', 0, 52);
   g.restore();
@@ -89,7 +89,7 @@ function floorTexture(home: string, away: string): THREE.CanvasTexture {
     g.beginPath(); g.arc(px(x), cy, 16, 0, Math.PI * 2); g.fill();
   }
   // Baseline lettering.
-  g.font = `110px ${DISPLAY}`;
+  g.font = `900 110px ${DISPLAY}`;
   g.fillStyle = 'rgba(250,248,240,0.35)';
   g.textAlign = 'center';
   g.save(); g.translate(cx, pz(L - 1.2)); g.fillText('CITY LEAGUE', 0, 0); g.restore();
@@ -108,11 +108,11 @@ function bannerTexture(title: string, sub: string, color: string): THREE.CanvasT
   g.beginPath(); g.moveTo(0, 470); g.lineTo(128, 512); g.lineTo(256, 470); g.lineTo(256, 512); g.lineTo(0, 512); g.fillStyle = '#0b0d14'; g.fill();
   g.fillStyle = '#fff8ee';
   g.textAlign = 'center';
-  g.font = `64px ${DISPLAY}`;
+  g.font = `900 64px ${DISPLAY}`;
   g.fillText(title, 128, 150);
-  g.font = `600 34px ${UI_FONT}`;
+  g.font = `700 34px ${UI_FONT}`;
   g.fillText(sub, 128, 210);
-  g.font = `120px ${DISPLAY}`;
+  g.font = `900 120px ${DISPLAY}`;
   g.fillText('★', 128, 360);
   return toTexture(element);
 }
@@ -145,18 +145,18 @@ export class ScoreBoard {
     g.fillStyle = awayColor; g.fillRect(664, 0, 360, 10);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = `46px ${DISPLAY}`;
+    g.font = `900 46px ${DISPLAY}`;
     g.fillStyle = '#f6f2ea';
     g.fillText(home, 180, 70);
     g.fillText(away, 844, 70);
-    g.font = `170px ${DISPLAY}`;
+    g.font = `900 170px ${DISPLAY}`;
     g.fillStyle = '#ff8a3d';
     g.fillText(String(homeScore), 180, 210);
     g.fillText(String(awayScore), 844, 210);
     g.fillStyle = '#f6f2ea';
-    g.font = `150px ${DISPLAY}`;
+    g.font = `900 150px ${DISPLAY}`;
     g.fillText(clock, 512, 175);
-    g.font = `600 44px ${UI_FONT}`;
+    g.font = `700 44px ${UI_FONT}`;
     g.fillStyle = '#c9c3b5';
     g.fillText(banner, 512, 320);
     g.fillStyle = 'rgba(0,0,0,0.35)';
@@ -270,7 +270,7 @@ export class Gym {
       this.group.add(pad);
       const [element, g] = canvas(2048, 128);
       g.fillStyle = '#0c0f18'; g.fillRect(0, 0, 2048, 128);
-      g.font = `72px ${DISPLAY}`; g.textBaseline = 'middle';
+      g.font = `900 72px ${DISPLAY}`; g.textBaseline = 'middle';
       const words = ['DODGEBALL DUEL', '●', 'CITY LEAGUE FINALS', '●', 'DODGE · DUCK · DIVE · CATCH', '●'];
       let cursor = 30;
       for (const [index, word] of words.entries()) {

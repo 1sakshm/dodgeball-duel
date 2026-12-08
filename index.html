@@ -3,16 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#140f2e" />
+    <meta name="theme-color" content="#07090c" />
     <meta name="description" content="Dodgeball Duel: a fast 3D arcade dodgeball game. Catch, dodge, duck and throw your way to the City League title." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0c12'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23d8322a'/%3E%3Crect x='10' y='29' width='44' height='6' fill='%23f4efe6'/%3E%3C/svg%3E" />
     <title>Dodgeball Duel</title>
     <style>
-      html,body{margin:0;height:100%;background:#0a0c12;overflow:hidden}#app{position:fixed;inset:0}
-      .dd-boot{position:fixed;inset:0;display:grid;place-content:center;gap:22px;justify-items:center;color:#fff6e3;font-family:"Rubik",Arial,sans-serif;background:radial-gradient(ellipse at 50% 40%,#2c2366,#140f2e 70%)}
-      .dd-boot-logo{display:flex;align-items:center;gap:.2em;font:72px/.9 "Lilita One","Arial Rounded MT Bold",sans-serif;transform:rotate(-3deg)}.dd-boot-logo span:last-child{color:#fff;background:#ff6b2c;padding:0 .3em;border:4px solid #0a0720;border-radius:16px}
-      .dd-boot-bar{width:min(360px,70vw);height:14px;border-radius:999px;border:3px solid #0a0720;background:#1e1746;overflow:hidden}.dd-boot-bar i{display:block;height:100%;background:#ffd23f;transform:scaleX(0);transform-origin:left;transition:transform .2s}
-      .dd-boot p{margin:0;font-size:13px;font-weight:800;letter-spacing:.1em;color:#b9b2dd}
+      html,body{margin:0;height:100%;background:#07090c;overflow:hidden}#app{position:fixed;inset:0}
+      .dd-boot{position:fixed;inset:0;display:grid;place-content:center;gap:26px;justify-items:center;color:#f2f4f7;font-family:"Inter",Arial,sans-serif;background:radial-gradient(ellipse at 50% 40%,#151b24,#07090c 70%)}
+      .dd-boot-logo{display:grid;justify-items:center;gap:8px;font:900 56px/.9 "Archivo","Arial Black",sans-serif;font-stretch:125%;letter-spacing:-.02em}
+      .dd-boot-logo span:last-child{font-weight:300;font-size:22px;letter-spacing:.42em;padding-left:.42em}
+      .dd-boot-bar{width:min(280px,60vw);height:2px;background:rgba(255,255,255,.1);overflow:hidden;border-radius:2px}.dd-boot-bar i{display:block;height:100%;background:#c6ff3d;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+      .dd-boot p{margin:0;font-size:11px;font-weight:600;letter-spacing:.2em;color:#8d95a3}
     </style>
   </head>
   <body>

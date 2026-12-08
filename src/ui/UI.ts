@@ -314,7 +314,7 @@ export class DodgeballUI implements UIHandle {
     const locked = this.selected > this.progress.unlocked;
     const dossier = this.el('dossier');
     dossier.classList.toggle('locked', locked);
-    dossier.style.setProperty('--accent', `#${profile.look.kit.toString(16).padStart(6, '0')}`);
+    dossier.style.setProperty('--kit', `#${profile.look.kit.toString(16).padStart(6, '0')}`);
     setText(this.el('dossierRank'), this.selected === ROSTER.length - 1 ? 'LEAGUE CHAMPION' : `RIVAL ${this.selected + 1} OF ${ROSTER.length}`);
     setText(this.el('dossierNick'), locked ? 'LOCKED' : profile.nickname.toUpperCase());
     setText(this.el('dossierName'), locked ? 'Beat the rival below to unlock.' : `${profile.name} · ${profile.team} · ${profile.record}`);
@@ -447,8 +447,8 @@ export class DodgeballUI implements UIHandle {
     this.el('resultGrade').dataset.grade = grade;
     this.el('compare').innerHTML = statRows(state.player.stats, state.opponent.stats);
     const unlock = this.el('unlock');
-    if (won && this.unlock.champion) { unlock.hidden = false; unlock.innerHTML = '<b>🏆 CITY LEAGUE CHAMPION</b><span>You beat the Captain. The trophy is yours.</span>'; }
-    else if (won && this.unlock.unlocked) { const n = getOpponent(this.unlock.unlocked); unlock.hidden = false; unlock.innerHTML = `<b>NEW RIVAL UNLOCKED</b><span>${n.nickname.toUpperCase()} · ${n.name} · ${n.team}</span>`; }
+    if (won && this.unlock.champion) { unlock.hidden = false; unlock.innerHTML = '<b>City League Champion</b><span>You beat the Captain. The trophy is yours.</span>'; }
+    else if (won && this.unlock.unlocked) { const n = getOpponent(this.unlock.unlocked); unlock.hidden = false; unlock.innerHTML = `<b>New rival unlocked</b><span>${n.nickname.toUpperCase()} · ${n.name} · ${n.team}</span>`; }
     else unlock.hidden = true;
     this.el('nextBtn').hidden = !(won && state.mode === 'career' && this.unlock.unlocked);
   }
