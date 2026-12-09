@@ -77,6 +77,7 @@ export const UI_MARKUP = `
       </nav>
       <p class="dd-record" data-ref="titleRecord">Record 0–0</p>
     </section>
+    <footer class="dd-made"><a href="https://tryalan.ai" target="_blank" rel="noopener">made with <svg viewBox="0 0 11 12" aria-hidden="true"><rect x="0" y="3" width="3" height="9" rx="1.5"/><rect x="4" y="0" width="3" height="6" rx="1.5"/><rect x="8" y="3" width="3" height="9" rx="1.5"/></svg>alan</a></footer>
   </main>
 
   <!-- Rival select -->

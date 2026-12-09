@@ -12,6 +12,44 @@ export function canvas(width: number, height: number): [HTMLCanvasElement, Canva
   return [element, context];
 }
 
+/** Alan mark: three rounded bars on an 11x12 grid, drawn at height h. Returns its width. */
+export function alanMark(g: CanvasRenderingContext2D, x: number, y: number, h: number, color: string): number {
+  const u = h / 12;
+  g.fillStyle = color;
+  for (const [bx, by, bh] of [[0, 3, 9], [4, 0, 6], [8, 3, 9]]) {
+    g.beginPath();
+    g.roundRect(x + bx * u, y + by * u, 3 * u, bh * u, 1.5 * u);
+    g.fill();
+  }
+  return 11 * u;
+}
+
+/** "made with alan" lockup, centred on (cx, cy): the mark, then the word. */
+export function alanLockup(g: CanvasRenderingContext2D, cx: number, cy: number, h: number, color: string, prefix = ''): void {
+  g.save();
+  g.textBaseline = 'middle';
+  g.textAlign = 'left';
+  const word = `700 ${Math.round(h * 1.15)}px ${UI_FONT}`;
+  const small = `500 ${Math.round(h * 0.7)}px ${UI_FONT}`;
+  g.font = small;
+  const prefixWidth = prefix ? g.measureText(prefix).width + h * 0.45 : 0;
+  g.font = word;
+  const wordWidth = g.measureText('alan').width;
+  const total = prefixWidth + (11 / 12) * h + h * 0.3 + wordWidth;
+  let x = cx - total / 2;
+  if (prefix) {
+    g.font = small;
+    g.fillStyle = color;
+    g.fillText(prefix, x, cy + h * 0.06);
+    x += prefixWidth;
+  }
+  x += alanMark(g, x, cy - h / 2, h, color) + h * 0.3;
+  g.font = word;
+  g.fillStyle = color;
+  g.fillText('alan', x, cy + h * 0.02);
+  g.restore();
+}
+
 export function toTexture(element: HTMLCanvasElement, srgb = true): THREE.CanvasTexture {
   const result = new THREE.CanvasTexture(element);
   result.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;

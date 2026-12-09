@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CONFIG } from '../game/config';
-import { canvas, DISPLAY, glowTexture, toTexture, UI_FONT } from './textures';
+import { alanLockup, alanMark, canvas, DISPLAY, glowTexture, toTexture, UI_FONT } from './textures';
 
 const C = CONFIG.court;
 const W = C.halfWidth;
@@ -94,6 +94,14 @@ function floorTexture(home: string, away: string): THREE.CanvasTexture {
   g.textAlign = 'center';
   g.save(); g.translate(cx, pz(L - 1.2)); g.fillText('CITY LEAGUE', 0, 0); g.restore();
   g.save(); g.translate(cx, pz(-L + 1.2)); g.rotate(Math.PI); g.fillText('CITY LEAGUE', 0, 0); g.restore();
+  // Small court-side decal on each apron, the way a local gym credits whoever paid for the paint.
+  for (const side of [-1, 1]) {
+    g.save();
+    g.translate(px(side * (W + (C.wallX - W) / 2)), pz(side * 4.6));
+    g.rotate(side * Math.PI / 2);
+    alanLockup(g, 0, 0, 34, 'rgba(250,248,240,0.42)', 'court by');
+    g.restore();
+  }
   const texture = toTexture(element);
   texture.anisotropy = 16;
   return texture;
@@ -281,6 +289,15 @@ export class Gym {
         g.fillStyle = index % 2 ? '#ff6a2b' : '#f6f2ea';
         g.fillText(word, cursor, 66);
         cursor += g.measureText(word).width + 40;
+        if (index === 3) {
+          // Quiet sponsor slot, like any gym board.
+          cursor += alanMark(g, cursor, 40, 50, '#c9c5bb') + 14;
+          g.font = `700 64px ${UI_FONT}`;
+          g.fillStyle = '#c9c5bb';
+          g.fillText('alan', cursor, 66);
+          cursor += g.measureText('alan').width + 40;
+          g.font = `900 72px ${DISPLAY}`;
+        }
       }
       const board = new THREE.Mesh(new THREE.PlaneGeometry(C.wallZ * 2, 0.7), new THREE.MeshBasicMaterial({ map: toTexture(element), toneMapped: false }));
       board.position.set(x - Math.sign(x) * 0.005, 0.9, 0);

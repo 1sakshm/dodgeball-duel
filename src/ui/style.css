@@ -103,6 +103,10 @@ kbd {
 .dd-menu-row:hover, .dd-menu-row.is-focused { outline: none; }
 .dd-menu-row:hover::before, .dd-menu-row.is-focused::before { transform: scaleX(1); }
 .dd-menu-row:hover span, .dd-menu-row.is-focused span, .dd-menu-row:hover small, .dd-menu-row.is-focused small { color: #fff; }
+.dd-made { position: absolute; right: clamp(16px, 2.5vw, 34px); bottom: max(18px, env(safe-area-inset-bottom)); pointer-events: auto; }
+.dd-made a { display: inline-flex; align-items: center; gap: 5px; font: 500 13px var(--text); color: rgba(255, 255, 255, 0.62); text-decoration: none; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); transition: color 160ms ease; }
+.dd-made a:hover, .dd-made a:focus-visible { color: #fff; }
+.dd-made svg { width: 10px; height: 11px; margin-left: 2px; fill: currentColor; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.8)); }
 .dd-record { margin: 20px 0 0 14px; font: 600 14px var(--text); color: var(--ink-soft); }
 .dd-loading .dd-menu { opacity: 0.4; pointer-events: none; }
 

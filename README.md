@@ -67,3 +67,7 @@ On touch devices an on-screen pad and buttons appear automatically.
 - `src/ui/`: menus, rival select, HUD, results, settings, how to play, touch controls
 
 All assets are CC0 (Quaternius, OpenGameArt) or OFL fonts. See [CREDITS.md](CREDITS.md).
+
+---
+
+Made with [Alan](https://tryalan.ai).
